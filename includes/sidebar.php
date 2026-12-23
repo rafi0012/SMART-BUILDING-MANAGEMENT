@@ -26,18 +26,22 @@ $navGroups = match ($role) {
             ['id' => 'flats', 'label' => 'Flat Management', 'icon' => 'bi-building-fill', 'href' => url('admin/flats.php')],
             ['id' => 'caretakers', 'label' => 'Caretakers', 'icon' => 'bi-person-badge-fill', 'href' => url('admin/caretakers.php')],
         ],
+        'Billing & Finance' => [
+            ['id' => 'rent_bills', 'label' => 'Rent Bills', 'icon' => 'bi-receipt', 'href' => url('admin/rent_bills.php')],
+            ['id' => 'utility_bills', 'label' => 'Utility Bills', 'icon' => 'bi-lightning-charge-fill', 'href' => url('admin/utility_bills.php')],
+            ['id' => 'expenses', 'label' => 'Expenses', 'icon' => 'bi-cash-coin', 'href' => url('admin/expenses.php')],
+        ],
         'Operations' => [
             ['id' => 'complaints', 'label' => 'Complaints', 'icon' => 'bi-exclamation-diamond-fill', 'href' => url('admin/complaints.php')],
             ['id' => 'maintenance', 'label' => 'Maintenance Tasks', 'icon' => 'bi-tools', 'href' => url('admin/maintenance.php')],
             ['id' => 'notices', 'label' => 'Notice Board', 'icon' => 'bi-megaphone-fill', 'href' => url('admin/notices.php')],
             ['id' => 'visitors', 'label' => 'Visitor Log', 'icon' => 'bi-person-check-fill', 'href' => url('admin/visitors.php')],
-            ['id' => 'expenses', 'label' => 'Expenses', 'icon' => 'bi-cash-coin', 'href' => url('admin/expenses.php')],
         ],
     ],
     'tenant' => [
         'My Residence' => [
             ['id' => 'dashboard', 'label' => 'Tenant Dashboard', 'icon' => 'bi-house-door-fill', 'href' => url('tenant/dashboard.php')],
-            ['id' => 'bills', 'label' => 'My Bills & Dues', 'icon' => 'bi-receipt-cutoff', 'href' => url('tenant/dashboard.php#my-bills')],
+            ['id' => 'bills', 'label' => 'My Bills', 'icon' => 'bi-receipt-cutoff', 'href' => url('tenant/my_bills.php')],
             ['id' => 'payments', 'label' => 'Payment History', 'icon' => 'bi-wallet2', 'href' => url('tenant/dashboard.php#payment-history')],
             ['id' => 'visitors', 'label' => 'My Flat Visitors', 'icon' => 'bi-person-check-fill', 'href' => url('tenant/visitors.php')],
         ],

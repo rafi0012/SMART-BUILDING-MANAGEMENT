@@ -44,24 +44,35 @@ $rentMonthStmt = $pdo->prepare(
 $rentMonthStmt->execute([':bid' => $buildingId, ':m' => $currentMonth, ':y' => $currentYear]);
 $rentMonth = $rentMonthStmt->fetch() ?: ['billed_total' => 0, 'collected_total' => 0];
 
-// 4. Unpaid Bills (Rent + Utility)
+// 4. Unpaid & Overdue Bills (Rent + Utility)
 $unpaidRentStmt = $pdo->prepare(
-    "SELECT COUNT(*) AS cnt, COALESCE(SUM(amount - paid_amount), 0) AS due
+    "SELECT
+        COUNT(*) AS total_cnt,
+        SUM(CASE WHEN status = 'unpaid' AND due_date >= CURDATE() THEN 1 ELSE 0 END) AS unpaid_cnt,
+        SUM(CASE WHEN status = 'overdue' OR (status IN ('unpaid', 'partial') AND due_date < CURDATE()) THEN 1 ELSE 0 END) AS overdue_cnt,
+        COALESCE(SUM(CASE WHEN status IN ('unpaid', 'partial', 'overdue') THEN (amount - paid_amount) ELSE 0 END), 0) AS due
      FROM rent_bills
-     WHERE building_id = :bid AND status IN ('unpaid', 'partial', 'overdue')"
+     WHERE building_id = :bid"
 );
 $unpaidRentStmt->execute([':bid' => $buildingId]);
-$unpaidRent = $unpaidRentStmt->fetch() ?: ['cnt' => 0, 'due' => 0];
+$unpaidRent = $unpaidRentStmt->fetch() ?: ['total_cnt' => 0, 'unpaid_cnt' => 0, 'overdue_cnt' => 0, 'due' => 0];
 
 $unpaidUtilStmt = $pdo->prepare(
-    "SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount - paid_amount), 0) AS due
+    "SELECT
+        COUNT(*) AS total_cnt,
+        SUM(CASE WHEN status = 'unpaid' AND due_date >= CURDATE() THEN 1 ELSE 0 END) AS unpaid_cnt,
+        SUM(CASE WHEN status = 'overdue' OR (status IN ('unpaid', 'partial') AND due_date < CURDATE()) THEN 1 ELSE 0 END) AS overdue_cnt,
+        COALESCE(SUM(CASE WHEN status IN ('unpaid', 'partial', 'overdue') THEN (total_amount - paid_amount) ELSE 0 END), 0) AS due
      FROM utility_bills
-     WHERE building_id = :bid AND status IN ('unpaid', 'partial', 'overdue')"
+     WHERE building_id = :bid"
 );
 $unpaidUtilStmt->execute([':bid' => $buildingId]);
-$unpaidUtil = $unpaidUtilStmt->fetch() ?: ['cnt' => 0, 'due' => 0];
+$unpaidUtil = $unpaidUtilStmt->fetch() ?: ['total_cnt' => 0, 'unpaid_cnt' => 0, 'overdue_cnt' => 0, 'due' => 0];
 
-$unpaidBillsCount = (int)$unpaidRent['cnt'] + (int)$unpaidUtil['cnt'];
+$totalRentBillsGenerated = (int)$unpaidRent['total_cnt'];
+$totalUtilityBillsGenerated = (int)$unpaidUtil['total_cnt'];
+$unpaidBillsCount = (int)$unpaidRent['unpaid_cnt'] + (int)$unpaidUtil['unpaid_cnt'];
+$overdueBillsCount = (int)$unpaidRent['overdue_cnt'] + (int)$unpaidUtil['overdue_cnt'];
 $unpaidBillsTotal = (float)$unpaidRent['due'] + (float)$unpaidUtil['due'];
 
 // 5. Pending / Open Complaints
@@ -259,9 +270,35 @@ require_once __DIR__ . '/../includes/topbar.php';
                     </span>
                 </div>
                 <div class="mt-3 d-flex justify-content-between small text-muted">
-                    <span><strong><?= $unpaidBillsCount ?></strong> open invoices</span>
-                    <span><strong><?= $pendingComplaints ?></strong> complaints</span>
+                    <span><strong><?= $unpaidBillsCount ?></strong> unpaid</span>
+                    <span class="text-danger"><strong><?= $overdueBillsCount ?></strong> overdue</span>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Billing Summary Strip (Phase 5 Live DB) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center justify-content-between py-3">
+                <div>
+                    <div class="text-muted small">Rent Bills Generated</div>
+                    <div class="h4 fw-bold mb-0"><?= $totalRentBillsGenerated ?></div>
+                </div>
+                <a href="<?= e(url('admin/rent_bills.php')) ?>" class="btn btn-sm btn-outline-primary">Manage Rent Bills</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center justify-content-between py-3">
+                <div>
+                    <div class="text-muted small">Utility Bills Generated</div>
+                    <div class="h4 fw-bold mb-0"><?= $totalUtilityBillsGenerated ?></div>
+                </div>
+                <a href="<?= e(url('admin/utility_bills.php')) ?>" class="btn btn-sm btn-outline-primary">Manage Utility Bills</a>
             </div>
         </div>
     </div>

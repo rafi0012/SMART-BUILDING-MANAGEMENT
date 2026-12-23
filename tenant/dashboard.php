@@ -108,6 +108,21 @@ foreach ($myComplaints as $c) {
     }
 }
 
+// Tenant's Upcoming Due Dates
+$upcomingStmt = $pdo->prepare(
+    "(SELECT 'Rent Bill' AS label, bill_month, bill_year, (amount - paid_amount) AS due_amt, due_date, status
+      FROM rent_bills
+      WHERE tenant_id = :tid1 AND building_id = :bid1 AND status IN ('unpaid', 'partial', 'overdue'))
+     UNION ALL
+     (SELECT utility_category AS label, bill_month, bill_year, (total_amount - paid_amount) AS due_amt, due_date, status
+      FROM utility_bills
+      WHERE tenant_id = :tid2 AND building_id = :bid2 AND status IN ('unpaid', 'partial', 'overdue'))
+     ORDER BY due_date ASC
+     LIMIT 4"
+);
+$upcomingStmt->execute([':tid1' => $tenantId, ':bid1' => $buildingId, ':tid2' => $tenantId, ':bid2' => $buildingId]);
+$upcomingDues = $upcomingStmt->fetchAll();
+
 // Building Notices for Tenants
 $noticeStmt = $pdo->prepare(
     "SELECT id, title, content, is_urgent, created_at
@@ -216,9 +231,24 @@ require_once __DIR__ . '/../includes/topbar.php';
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold mb-0">My Rent &amp; Utility Bills</h2>
-                <span class="badge bg-light text-dark border">Private Account Scope</span>
+                <a href="<?= e(url('tenant/my_bills.php')) ?>" class="btn btn-sm btn-outline-primary">View All My Bills</a>
             </div>
             <div class="card-body">
+                <?php if (!empty($upcomingDues)): ?>
+                    <div class="alert alert-warning bg-warning-subtle border-0 small mb-3">
+                        <div class="fw-bold mb-1"><i class="bi bi-calendar-event me-1"></i>Upcoming / Overdue Due Dates</div>
+                        <div class="d-flex flex-wrap gap-3">
+                            <?php foreach ($upcomingDues as $ud): ?>
+                                <span>
+                                    <strong><?= e($ud['label']) ?>:</strong>
+                                    <?= e(format_money($ud['due_amt'])) ?>
+                                    (Due <?= e(format_date($ud['due_date'])) ?>)
+                                    <?= status_badge(effective_bill_status($ud['status'], $ud['due_date'])) ?>
+                                </span>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <h3 class="small fw-bold text-uppercase text-muted mb-2">Monthly Rent Bills</h3>
                 <div class="table-responsive mb-4">
                     <table class="table table-hover align-middle small mb-0">
@@ -242,7 +272,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                         <td><?= e(format_money($bill['amount'])) ?></td>
                                         <td><?= e(format_money($bill['paid_amount'])) ?></td>
                                         <td><?= e(format_date($bill['due_date'])) ?></td>
-                                        <td><?= status_badge($bill['status']) ?></td>
+                                        <td><?= status_badge(effective_bill_status($bill['status'], $bill['due_date'])) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>
@@ -277,7 +307,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                         <td><?= e(format_money($uBill['electricity_amount'])) ?></td>
                                         <td><?= e(format_money($uBill['other_amount'])) ?></td>
                                         <td class="fw-bold"><?= e(format_money($uBill['total_amount'])) ?></td>
-                                        <td><?= status_badge($uBill['status']) ?></td>
+                                        <td><?= status_badge(effective_bill_status($uBill['status'], $uBill['due_date'])) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>

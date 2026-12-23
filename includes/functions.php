@@ -310,3 +310,37 @@ function expense_categories(): array
         'Other',
     ];
 }
+
+/**
+ * Standard Phase 5 utility bill categories.
+ */
+function utility_categories(): array
+{
+    return [
+        'Gas Bill',
+        'Water Bill',
+        'Electricity Bill',
+        'Internet Bill',
+        'Other Utility Bill',
+    ];
+}
+
+/**
+ * Determine effective bill status (auto-detects overdue from due_date & unpaid status).
+ */
+function effective_bill_status(string $status, ?string $dueDate): string
+{
+    if (in_array($status, ['unpaid', 'partial'], true) && !empty($dueDate) && $dueDate < date('Y-m-d')) {
+        return 'overdue';
+    }
+    return $status;
+}
+
+/**
+ * Format billing month/year label safely.
+ */
+function format_billing_period(int $month, int $year): string
+{
+    $ts = mktime(0, 0, 0, max(1, min(12, $month)), 1, $year);
+    return $ts === false ? ($month . '/' . $year) : date('F Y', $ts);
+}
