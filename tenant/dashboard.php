@@ -351,8 +351,9 @@ require_once __DIR__ . '/../includes/topbar.php';
 <div class="row g-4">
     <div class="col-lg-6" id="payment-history">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white border-0 pt-3 pb-2">
+            <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold mb-0">My Payment History</h2>
+                <a href="<?= e(url('tenant/my_payments.php')) ?>" class="btn btn-sm btn-outline-primary">Payments &amp; Receipts</a>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">

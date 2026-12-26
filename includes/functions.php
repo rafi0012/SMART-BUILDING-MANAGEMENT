@@ -344,3 +344,42 @@ function format_billing_period(int $month, int $year): string
     $ts = mktime(0, 0, 0, max(1, min(12, $month)), 1, $year);
     return $ts === false ? ($month . '/' . $year) : date('F Y', $ts);
 }
+
+/**
+ * Standard Phase 6 payment methods.
+ */
+function payment_methods(): array
+{
+    return [
+        'cash'   => 'Cash',
+        'bank'   => 'Bank Transfer',
+        'bkash'  => 'bKash',
+        'nagad'  => 'Nagad',
+        'rocket' => 'Rocket',
+        'other'  => 'Other',
+    ];
+}
+
+/**
+ * Human-readable payment method label.
+ */
+function payment_method_label(string $method): string
+{
+    $map = payment_methods();
+    return $map[strtolower(trim($method))] ?? ucfirst($method);
+}
+
+/**
+ * Generate a unique digital receipt number for a payment.
+ */
+function generate_receipt_number(PDO $pdo, int $paymentId): string
+{
+    $year = date('Y');
+    $base = sprintf('RCP-%s-%04d', $year, $paymentId);
+    $chk = $pdo->prepare('SELECT id FROM receipts WHERE receipt_number = :num LIMIT 1');
+    $chk->execute([':num' => $base]);
+    if (!$chk->fetch()) {
+        return $base;
+    }
+    return sprintf('RCP-%s-%04d-%s', $year, $paymentId, strtoupper(bin2hex(random_bytes(2))));
+}

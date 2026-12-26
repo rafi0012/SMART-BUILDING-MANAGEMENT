@@ -129,7 +129,34 @@ for ($i = 5; $i >= 0; $i--) {
     $chartExpense[] = $expenseMap[$ym] ?? 0.0;
 }
 
-// 8. Pending Payment Verifications
+// 8. Payment Collection Metrics & Recent Payment History (Phase 6 Live DB)
+$paySummaryStmt = $pdo->prepare(
+    "SELECT
+        COALESCE(SUM(CASE WHEN status = 'approved' THEN amount ELSE 0 END), 0) AS total_collected,
+        COALESCE(SUM(CASE WHEN status = 'approved' AND payment_date = :today THEN amount ELSE 0 END), 0) AS today_collected,
+        COALESCE(SUM(CASE WHEN status = 'approved' AND payment_date BETWEEN :mstart AND :mend THEN amount ELSE 0 END), 0) AS month_collected
+     FROM payments
+     WHERE building_id = :bid"
+);
+$paySummaryStmt->execute([':today' => date('Y-m-d'), ':mstart' => $monthStart, ':mend' => $monthEnd, ':bid' => $buildingId]);
+$paySummary = $paySummaryStmt->fetch() ?: ['total_collected' => 0, 'today_collected' => 0, 'month_collected' => 0];
+
+$recentPayStmt = $pdo->prepare(
+    "SELECT p.id, p.bill_type, p.amount, p.payment_method, p.payment_date, p.status,
+            u.name AS tenant_name, un.unit_number, r.id AS receipt_id, r.receipt_number
+     FROM payments p
+     INNER JOIN tenants t ON t.id = p.tenant_id
+     INNER JOIN users u ON u.id = t.user_id
+     LEFT JOIN units un ON un.id = t.unit_id
+     LEFT JOIN receipts r ON r.payment_id = p.id
+     WHERE p.building_id = :bid
+     ORDER BY p.payment_date DESC, p.id DESC
+     LIMIT 6"
+);
+$recentPayStmt->execute([':bid' => $buildingId]);
+$recentPayments = $recentPayStmt->fetchAll();
+
+// 9. Pending Payment Verifications
 $pendingPayStmt = $pdo->prepare(
     "SELECT p.id, p.bill_type, p.amount, p.payment_method, p.transaction_id, p.payment_date, p.status,
             u.name AS tenant_name, un.unit_number
@@ -278,27 +305,41 @@ require_once __DIR__ . '/../includes/topbar.php';
     </div>
 </div>
 
-<!-- Billing Summary Strip (Phase 5 Live DB) -->
+<!-- Billing & Collection Summary Strip (Phase 5 & 6 Live DB) -->
 <div class="row g-3 mb-4">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body d-flex align-items-center justify-content-between py-3">
-                <div>
-                    <div class="text-muted small">Rent Bills Generated</div>
-                    <div class="h4 fw-bold mb-0"><?= $totalRentBillsGenerated ?></div>
-                </div>
-                <a href="<?= e(url('admin/rent_bills.php')) ?>" class="btn btn-sm btn-outline-primary">Manage Rent Bills</a>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="text-muted small">Total Collected</div>
+                <div class="h5 fw-bold text-success mb-1"><?= e(format_money($paySummary['total_collected'])) ?></div>
+                <a href="<?= e(url('admin/payments.php')) ?>" class="small text-decoration-none">View Payments &rarr;</a>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body d-flex align-items-center justify-content-between py-3">
-                <div>
-                    <div class="text-muted small">Utility Bills Generated</div>
-                    <div class="h4 fw-bold mb-0"><?= $totalUtilityBillsGenerated ?></div>
-                </div>
-                <a href="<?= e(url('admin/utility_bills.php')) ?>" class="btn btn-sm btn-outline-primary">Manage Utility Bills</a>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="text-muted small">Today's Collection</div>
+                <div class="h5 fw-bold text-primary mb-1"><?= e(format_money($paySummary['today_collected'])) ?></div>
+                <a href="<?= e(url('admin/payment_form.php')) ?>" class="small text-decoration-none">+ Record Payment</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="text-muted small">Monthly Collection (<?= date('M') ?>)</div>
+                <div class="h5 fw-bold text-info mb-1"><?= e(format_money($paySummary['month_collected'])) ?></div>
+                <small class="text-muted"><?= $totalRentBillsGenerated ?> rent &middot; <?= $totalUtilityBillsGenerated ?> utility bills</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="text-muted small">Pending Dues</div>
+                <div class="h5 fw-bold text-danger mb-1"><?= e(format_money($unpaidBillsTotal)) ?></div>
+                <a href="<?= e(url('admin/rent_bills.php')) ?>" class="small text-decoration-none">Manage Bills &rarr;</a>
             </div>
         </div>
     </div>
@@ -474,6 +515,59 @@ require_once __DIR__ . '/../includes/topbar.php';
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Payment History (Phase 6 Live DB) -->
+<div class="card border-0 shadow-sm mb-4" id="recent-payment-history">
+    <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">Recent Payment History</h2>
+        <a href="<?= e(url('admin/payments.php')) ?>" class="btn btn-sm btn-outline-primary">All Payments</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Tenant / Flat</th>
+                        <th>Type</th>
+                        <th>Method</th>
+                        <th>Receipt</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th class="pe-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($recentPayments)): ?>
+                        <tr><td colspan="7" class="text-center text-muted py-4">No payment records yet.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($recentPayments as $rp): ?>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-semibold"><?= e($rp['tenant_name']) ?></div>
+                                    <small class="text-muted">Flat <?= e($rp['unit_number'] ?: '—') ?></small>
+                                </td>
+                                <td class="text-capitalize"><?= e($rp['bill_type']) ?></td>
+                                <td><?= e(payment_method_label($rp['payment_method'])) ?></td>
+                                <td>
+                                    <?php if (!empty($rp['receipt_id'])): ?>
+                                        <a href="<?= e(url('receipts/receipt_view.php?id=' . (int)$rp['receipt_id'])) ?>" class="text-decoration-none fw-semibold">
+                                            <?= e($rp['receipt_number']) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= e(format_date($rp['payment_date'])) ?></td>
+                                <td class="fw-bold"><?= e(format_money($rp['amount'])) ?></td>
+                                <td class="pe-3"><?= status_badge($rp['status']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

@@ -29,6 +29,7 @@ $navGroups = match ($role) {
         'Billing & Finance' => [
             ['id' => 'rent_bills', 'label' => 'Rent Bills', 'icon' => 'bi-receipt', 'href' => url('admin/rent_bills.php')],
             ['id' => 'utility_bills', 'label' => 'Utility Bills', 'icon' => 'bi-lightning-charge-fill', 'href' => url('admin/utility_bills.php')],
+            ['id' => 'payments', 'label' => 'Payments & Receipts', 'icon' => 'bi-credit-card-2-front-fill', 'href' => url('admin/payments.php')],
             ['id' => 'expenses', 'label' => 'Expenses', 'icon' => 'bi-cash-coin', 'href' => url('admin/expenses.php')],
         ],
         'Operations' => [
@@ -42,7 +43,7 @@ $navGroups = match ($role) {
         'My Residence' => [
             ['id' => 'dashboard', 'label' => 'Tenant Dashboard', 'icon' => 'bi-house-door-fill', 'href' => url('tenant/dashboard.php')],
             ['id' => 'bills', 'label' => 'My Bills', 'icon' => 'bi-receipt-cutoff', 'href' => url('tenant/my_bills.php')],
-            ['id' => 'payments', 'label' => 'Payment History', 'icon' => 'bi-wallet2', 'href' => url('tenant/dashboard.php#payment-history')],
+            ['id' => 'payments', 'label' => 'Payments & Receipts', 'icon' => 'bi-wallet2', 'href' => url('tenant/my_payments.php')],
             ['id' => 'visitors', 'label' => 'My Flat Visitors', 'icon' => 'bi-person-check-fill', 'href' => url('tenant/visitors.php')],
         ],
         'Building Services' => [
