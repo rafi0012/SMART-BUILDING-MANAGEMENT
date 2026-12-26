@@ -6,6 +6,7 @@ require_role('admin');
 
 $pdo = get_db();
 $buildingId = current_building_id();
+$currentQs = !empty($_GET) ? '?' . http_build_query($_GET) : '';
 
 // Handle Safe Deactivate / Reactivate POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -21,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$unit) {
             set_flash('danger', 'Flat not found.');
-            redirect('admin/flats.php');
+            redirect('admin/flats.php' . $currentQs);
         }
 
         // Check for active tenant occupying this flat
@@ -55,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    redirect('admin/flats.php');
+    redirect('admin/flats.php' . $currentQs);
 }
 
 // Summary KPI counts
@@ -287,7 +288,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                         <?php if ($flat['status'] !== 'inactive'): ?>
-                                            <form method="post" action="<?= e(url('admin/flats.php')) ?>" class="d-inline" onsubmit="return confirm('Deactivate Flat <?= e($flat['unit_number']) ?>? Existing records will be preserved.');">
+                                            <form method="post" action="<?= e(url('admin/flats.php' . $currentQs)) ?>" class="d-inline" onsubmit="return confirm('Deactivate Flat <?= e($flat['unit_number']) ?>? Existing records will be preserved.');">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="unit_id" value="<?= (int)$flat['id'] ?>">
                                                 <input type="hidden" name="action" value="deactivate">
@@ -296,7 +297,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                                 </button>
                                             </form>
                                         <?php else: ?>
-                                            <form method="post" action="<?= e(url('admin/flats.php')) ?>" class="d-inline">
+                                            <form method="post" action="<?= e(url('admin/flats.php' . $currentQs)) ?>" class="d-inline">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="unit_id" value="<?= (int)$flat['id'] ?>">
                                                 <input type="hidden" name="action" value="activate">

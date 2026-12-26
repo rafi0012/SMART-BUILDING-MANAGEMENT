@@ -6,6 +6,7 @@ require_role('admin');
 
 $pdo = get_db();
 $buildingId = current_building_id();
+$currentQs = !empty($_GET) ? '?' . http_build_query($_GET) : '';
 
 // Handle Safe Deactivate / Archive POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -33,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$tenant) {
                 $pdo->rollBack();
                 set_flash('danger', 'Tenant not found.');
-                redirect('admin/tenants.php');
+                redirect('admin/tenants.php' . $currentQs);
             }
 
             $moveOutDate = $tenant['move_out_date'];
@@ -85,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    redirect('admin/tenants.php');
+    redirect('admin/tenants.php' . $currentQs);
 }
 
 // Summary KPIs
@@ -320,7 +321,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                         <?php if ($t['status'] === 'active'): ?>
-                                            <form method="post" action="<?= e(url('admin/tenants.php')) ?>" class="d-inline" onsubmit="return confirm('Deactivate <?= e($t['name']) ?>? Their login will be disabled and their flat marked vacant.');">
+                                            <form method="post" action="<?= e(url('admin/tenants.php' . $currentQs)) ?>" class="d-inline" onsubmit="return confirm('Deactivate <?= e($t['name']) ?>? Their login will be disabled and their flat marked vacant.');">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="tenant_id" value="<?= (int)$t['id'] ?>">
                                                 <input type="hidden" name="action" value="deactivate">
@@ -330,7 +331,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                             </form>
                                         <?php endif; ?>
                                         <?php if ($t['status'] !== 'former'): ?>
-                                            <form method="post" action="<?= e(url('admin/tenants.php')) ?>" class="d-inline" onsubmit="return confirm('Archive <?= e($t['name']) ?> as a Former tenant? Financial history will be preserved.');">
+                                            <form method="post" action="<?= e(url('admin/tenants.php' . $currentQs)) ?>" class="d-inline" onsubmit="return confirm('Archive <?= e($t['name']) ?> as a Former tenant? Financial history will be preserved.');">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="tenant_id" value="<?= (int)$t['id'] ?>">
                                                 <input type="hidden" name="action" value="archive">

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Top Navigation Bar
+ * Smart Building Management - Top Navigation Bar
  * Expects $pageHeading (string) and optional $pageSubtitle (string).
  */
 $user = current_user();
@@ -16,7 +16,7 @@ $unreadCount = count_unread_notifications($user['id']);
 $notifications = get_user_notifications($user['id'], 5);
 $flashes = get_flashes();
 ?>
-<header class="app-topbar sticky-top bg-white border-bottom px-3 px-lg-4 py-2">
+<header class="app-topbar sticky-top bg-white border-bottom px-3 px-lg-4 py-2 d-print-none">
     <div class="d-flex align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3 min-w-0">
             <button type="button" class="btn btn-light border d-lg-none" id="sidebarToggleBtn" aria-label="Toggle navigation">

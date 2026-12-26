@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Shared HTML Header
+ * Smart Building Management - Shared HTML Header
  * Expects $pageTitle (string) and optional $bodyClass (string).
  */
 $pageTitle = $pageTitle ?? APP_NAME;

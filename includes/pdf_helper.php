@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Lightweight Pure-PHP PDF 1.4 Receipt Generator
+ * Smart Building Management - Lightweight Pure-PHP PDF 1.4 Receipt Generator
  * Generates standards-compliant A4 PDF receipts without external dependencies.
  */
 
@@ -47,7 +47,7 @@ function output_receipt_pdf(array $data, string $filename = 'receipt.pdf'): neve
 
     // Header banner
     $addRect(40, 725, 515, 78, '0.06 0.09 0.16');
-    $addText(58, 774, 'RentEase - Official Payment Receipt', 'F2', 16, '1 1 1');
+    $addText(58, 774, 'Smart Building Management - Official Payment Receipt', 'F2', 14, '1 1 1');
     $addText(58, 754, (string)($data['building_name'] ?? 'Building Management'), 'F2', 11, '0.78 0.83 0.95');
     $addText(58, 738, (string)($data['building_address'] ?? '') . ' | ' . (string)($data['building_phone'] ?? ''), 'F1', 9, '0.75 0.80 0.88');
 
@@ -101,7 +101,7 @@ function output_receipt_pdf(array $data, string $filename = 'receipt.pdf'): neve
 
     // Footer
     $addLine(40, 120, 555, 120);
-    $addText(40, 102, 'This is a computer-generated digital receipt issued by RentEase Smart Building Management.', 'F1', 8, '0.45 0.50 0.58');
+    $addText(40, 102, 'This is a computer-generated digital receipt issued by Smart Building Management.', 'F1', 8, '0.45 0.50 0.58');
     $addText(40, 88, 'Thank you for your prompt payment.', 'F1', 8, '0.45 0.50 0.58');
 
     $stream = implode("\n", $lines);

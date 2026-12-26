@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - PDO MySQL Database Connection
+ * Smart Building Management - PDO MySQL Database Connection
  */
 
 define('DB_HOST', getenv('RENTEASE_DB_HOST') ?: '127.0.0.1');
@@ -40,7 +40,7 @@ function get_db(): PDO
     try {
         $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
     } catch (PDOException $ex) {
-        error_log('RentEase DB Connection Error: ' . $ex->getMessage());
+        error_log('Smart Building Management DB Connection Error: ' . $ex->getMessage());
         http_response_code(500);
         exit('Database connection failed. Please ensure MySQL is running and rentease_db has been imported.');
     }

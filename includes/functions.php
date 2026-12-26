@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Shared Utility & UI Helpers
+ * Smart Building Management - Shared Utility & UI Helpers
  */
 
 /**

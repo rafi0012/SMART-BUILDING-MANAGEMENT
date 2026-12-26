@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Role-Aware Sidebar Navigation
+ * Smart Building Management - Role-Aware Sidebar Navigation
  * Expects $activePage (string) optional.
  */
 $user = current_user();
@@ -64,15 +64,15 @@ $navGroups = match ($role) {
     default => [],
 };
 ?>
-<aside id="appSidebar" class="app-sidebar d-flex flex-column">
+<aside id="appSidebar" class="app-sidebar d-flex flex-column d-print-none">
     <div class="sidebar-brand d-flex align-items-center justify-content-between px-3 py-3">
         <a href="<?= e(url(dashboard_path_for_role($role))) ?>" class="d-flex align-items-center gap-2 text-decoration-none text-white">
             <span class="brand-icon d-inline-flex align-items-center justify-content-center rounded-3">
                 <i class="bi bi-buildings-fill"></i>
             </span>
             <div>
-                <div class="fw-bold lh-1 fs-5"><?= e(APP_NAME) ?></div>
-                <small class="text-white-50" style="font-size: 0.7rem;">Smart Building OS</small>
+                <div class="fw-bold lh-sm fs-6"><?= e(APP_NAME) ?></div>
+                <small class="text-white-50" style="font-size: 0.7rem;">Operations Portal</small>
             </div>
         </a>
         <button type="button" class="btn btn-sm btn-link text-white-50 d-lg-none p-0" id="sidebarCloseBtn" aria-label="Close navigation">

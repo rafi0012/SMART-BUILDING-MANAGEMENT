@@ -176,5 +176,39 @@ body {
 
     .notif-dropdown {
         width: 280px;
+        max-width: calc(100vw - 1.5rem);
+    }
+
+    .table td .d-inline-flex {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+}
+
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .app-sidebar,
+    .sidebar-backdrop,
+    .app-topbar,
+    footer,
+    .d-print-none {
+        display: none !important;
+    }
+
+    .app-main {
+        margin-left: 0 !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #dee2e6 !important;
     }
 }

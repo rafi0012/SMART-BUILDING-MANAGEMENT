@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Secure Session Initialization
+ * Smart Building Management - Secure Session Initialization
  */
 
 function init_secure_session(): void

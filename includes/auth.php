@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Authentication & Role-Based Authorization
+ * Smart Building Management - Authentication & Role-Based Authorization
  */
 
 require_once __DIR__ . '/../config/config.php';

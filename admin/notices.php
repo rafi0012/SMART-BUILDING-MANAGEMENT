@@ -6,6 +6,7 @@ require_role('admin');
 
 $pdo = get_db();
 $buildingId = current_building_id();
+$currentQs = !empty($_GET) ? '?' . http_build_query($_GET) : '';
 
 // Handle Publish / Unpublish / Pin / Delete POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -32,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('success', 'Notice deleted.');
         }
     }
-    redirect('admin/notices.php');
+    redirect('admin/notices.php' . $currentQs);
 }
 
 // KPIs
@@ -230,7 +231,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                         <a href="<?= e(url('admin/notice_form.php?id=' . (int)$n['id'])) ?>" class="btn btn-sm btn-light border" title="Edit">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form method="post" action="<?= e(url('admin/notices.php')) ?>" class="d-inline">
+                                        <form method="post" action="<?= e(url('admin/notices.php' . $currentQs)) ?>" class="d-inline">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="notice_id" value="<?= (int)$n['id'] ?>">
                                             <input type="hidden" name="action" value="toggle_pin">
@@ -238,7 +239,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                                 <i class="bi <?= (int)$n['is_pinned'] === 1 ? 'bi-pin-fill text-danger' : 'bi-pin' ?>"></i>
                                             </button>
                                         </form>
-                                        <form method="post" action="<?= e(url('admin/notices.php')) ?>" class="d-inline">
+                                        <form method="post" action="<?= e(url('admin/notices.php' . $currentQs)) ?>" class="d-inline">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="notice_id" value="<?= (int)$n['id'] ?>">
                                             <?php if ($n['status'] === 'active'): ?>
@@ -253,7 +254,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                                 </button>
                                             <?php endif; ?>
                                         </form>
-                                        <form method="post" action="<?= e(url('admin/notices.php')) ?>" class="d-inline" onsubmit="return confirm('Delete this notice permanently?');">
+                                        <form method="post" action="<?= e(url('admin/notices.php' . $currentQs)) ?>" class="d-inline" onsubmit="return confirm('Delete this notice permanently?');">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="notice_id" value="<?= (int)$n['id'] ?>">
                                             <input type="hidden" name="action" value="delete">

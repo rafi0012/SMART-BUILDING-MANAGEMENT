@@ -58,7 +58,7 @@ require_once __DIR__ . '/includes/header.php';
                             <i class="bi bi-buildings-fill"></i>
                         </span>
                         <div>
-                            <div class="fw-bold fs-4 lh-1"><?= e(APP_NAME) ?></div>
+                            <div class="fw-bold fs-4 lh-sm"><?= e(APP_NAME) ?></div>
                             <small class="text-white-50"><?= e(APP_TAGLINE) ?></small>
                         </div>
                     </div>

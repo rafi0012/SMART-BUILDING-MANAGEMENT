@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * RentEase - CSRF Protection Helpers
+ * Smart Building Management - CSRF Protection Helpers
  */
 
 function csrf_token(): string

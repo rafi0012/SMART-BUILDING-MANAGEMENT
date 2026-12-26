@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Application Configuration
+ * Smart Building Management - Application Configuration
  */
 
-define('APP_NAME', 'RentEase');
-define('APP_TAGLINE', 'Smart Building Management System');
+define('APP_NAME', 'Smart Building Management');
+define('APP_TAGLINE', 'Building Operations & Resident Portal');
 define('APP_VERSION', '1.0.0');
 define('DEFAULT_BUILDING_ID', 1);
 define('CURRENCY_SYMBOL', 'BDT');

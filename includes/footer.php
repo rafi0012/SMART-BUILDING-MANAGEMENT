@@ -2,15 +2,15 @@
 declare(strict_types=1);
 
 /**
- * RentEase - Shared HTML Footer
+ * Smart Building Management - Shared HTML Footer
  * Optional $pageScripts (string) for page-specific inline/external scripts.
  */
 ?>
 <?php if (is_logged_in()): ?>
 </main>
-<footer class="bg-white border-top px-4 py-3 text-muted small d-flex flex-wrap justify-content-between align-items-center gap-2">
+<footer class="bg-white border-top px-4 py-3 text-muted small d-flex flex-wrap justify-content-between align-items-center gap-2 d-print-none">
     <span>&copy; <?= date('Y') ?> <?= e(APP_NAME) ?> &mdash; <?= e(APP_TAGLINE) ?></span>
-    <span>Phase 1 Core Platform &middot; Multi-Building Ready Architecture</span>
+    <span>Multi-Building Ready Architecture</span>
 </footer>
 </div><!-- /.app-main -->
 </div><!-- /.app-shell -->

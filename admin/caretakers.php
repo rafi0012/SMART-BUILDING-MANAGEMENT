@@ -6,6 +6,7 @@ require_role('admin');
 
 $pdo = get_db();
 $buildingId = current_building_id();
+$currentQs = !empty($_GET) ? '?' . http_build_query($_GET) : '';
 
 // Handle Activate / Deactivate POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -23,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('success', 'Caretaker account ' . ($newStatus === 'active' ? 'activated' : 'deactivated') . '.');
         }
     }
-    redirect('admin/caretakers.php');
+    redirect('admin/caretakers.php' . $currentQs);
 }
 
 // KPIs
@@ -185,7 +186,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                         <a href="<?= e(url('admin/caretaker_form.php?id=' . (int)$ct['id'])) ?>" class="btn btn-sm btn-light border" title="Edit Caretaker">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form method="post" action="<?= e(url('admin/caretakers.php')) ?>" class="d-inline">
+                                        <form method="post" action="<?= e(url('admin/caretakers.php' . $currentQs)) ?>" class="d-inline">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="caretaker_id" value="<?= (int)$ct['id'] ?>">
                                             <?php if ($ct['status'] === 'active'): ?>
